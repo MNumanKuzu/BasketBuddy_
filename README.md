@@ -21,7 +21,7 @@ Each team member is responsible for implementing three user stories.
 |---|---|
 | Kris | Data collection, standardisation, and integration |
 | Can | Price comparisons and savings |
-| Muhhamed | Shopping list and budget |
+| Muhammed | Shopping list and budget |
 | Mischa | Product search and browsing |
 
 Kris takes the most technically demanding role because he has the most programming experience.
