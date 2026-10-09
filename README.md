@@ -105,7 +105,7 @@ As a shopper, I want to see how much I could save compared with my selected supe
 - Display savings in CHF and as a percentage.
 - Handle missing offers and cases with no savings.
 
-## Muhhamed: Shopping list and budget
+## Muhammed: Shopping list and budget
 
 ### 7. Manage and save a shopping list
 
