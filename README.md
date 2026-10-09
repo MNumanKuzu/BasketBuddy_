@@ -112,39 +112,40 @@ As a shopper, I want to see how much I could save compared with my selected supe
 **User story:**  
 As a shopper, I want to create, modify, and save a shopping list, so that I can plan my purchases and reuse the list later.
 
+**Acceptance criteria**
 
-**Tasks:**
-
-- Add products with a selected package quantity and number of packages.
-- Change quantities and remove products.
-- Validate quantities as positive whole numbers.
-- Save and reload the list using a file.
-- Handle missing or invalid files.
+- The user can add products to the shopping list by selecting a product and entering the number of packages.
+- Each entry displays the product name, package quantity, and number of packages.
+- The user can change the quantity or remove a product from the shopping list.
+- The number of packages must be a positive whole number.
+- The user can save the shopping list to a file and load it again later.
+- Given the shopping-list file does not exist or contains invalid data, when the user attempts to load it, then the application displays an error message without crashing.
 
 ### 8. Compare shopping-list totals
 
 **User story:**  
 As a shopper, I want to compare the total cost of my shopping list across Coop, Migros, and Denner, so that I can choose where to shop.
 
-**Tasks:**
+**Acceptance criteria**
 
-- Calculate totals using the selected products, package quantities, and number of packages.
-- Display a total for each supermarket.
-- Highlight the cheapest supermarket that has every requested item.
-- List missing items.
-- Clearly label incomplete totals.
+- The application calculates the total cost of the shopping list separately for Coop, Migros, and Denner.
+- The calculation considers product prices, package quantities, and the number of packages.
+- All prices and totals are displayed in CHF with exactly two decimal places.
+- The application identifies the cheapest supermarket that has every requested product available.
+- Given a supermarket is missing one or more requested products, when the comparison is displayed, then the missing products are listed and the total is labelled as incomplete.
 
 ### 9. Check a shopping budget
 
 **User story:**
 As a shopper, I want to compare my shopping-list totals with a budget, so that I can control my spending.
 
-**Tasks:**
+**Acceptance criteria**
 
-- Accept and validate a positive budget in CHF.
-- Compare each complete supermarket total with the budget.
-- Display the remaining budget or the amount exceeded.
-- Explain when a complete total cannot be calculated.
+- The user can enter a budget in CHF, which must be a positive numerical value.
+- Given the user enters an invalid budget, when the budget is validated, then the application displays an error message and requests a valid amount.
+- The application compares the budget with each supermarket's complete shopping-list total.
+- The application displays the remaining budget or the amount exceeded.
+- Given a supermarket's total is incomplete because products are missing, when the budget is checked, then the application explains that the final cost cannot be confirmed.
 
 ## Mischa: Product search and browsing
 
