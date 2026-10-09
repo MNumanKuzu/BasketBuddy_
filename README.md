@@ -110,7 +110,8 @@ As a shopper, I want to see how much I could save compared with my selected supe
 ### 7. Manage and save a shopping list
 
 **User story:**  
-As a shopper, I want to create and save a shopping list, so that I can plan my purchases and reuse the list later.
+As a shopper, I want to create, modify, and save a shopping list, so that I can plan my purchases and reuse the list later.
+
 
 **Tasks:**
 
@@ -123,7 +124,7 @@ As a shopper, I want to create and save a shopping list, so that I can plan my p
 ### 8. Compare shopping-list totals
 
 **User story:**  
-As a shopper, I want to compare the cost of my complete shopping list across supermarkets, so that I can choose where to shop.
+As a shopper, I want to compare the total cost of my shopping list across Coop, Migros, and Denner, so that I can choose where to shop.
 
 **Tasks:**
 
@@ -135,8 +136,8 @@ As a shopper, I want to compare the cost of my complete shopping list across sup
 
 ### 9. Check a shopping budget
 
-**User story:**  
-As a shopper, I want to compare shopping-list totals with my budget, so that I can control my spending.
+**User story:**
+As a shopper, I want to compare my shopping-list totals with a budget, so that I can control my spending.
 
 **Tasks:**
 
