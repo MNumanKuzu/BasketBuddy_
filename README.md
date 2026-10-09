@@ -8,7 +8,7 @@ The application will support:
 
 - User interaction through the console.
 - Input validation.
-- Reading and writing files.
+- Reading and writing files..
 - Product searches, price comparisons, and shopping lists.
 
 Package quantity refers to the amount inside a package, such as 380g, 1L, or 6 pieces.
