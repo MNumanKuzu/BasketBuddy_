@@ -1,0 +1,7 @@
+product_id,name,brand,category,supermarket,price,quantity,unit,source_url,date_checked,promotion,origin,vegetarian,lactose_free
+ovomaltine|crunchy cream,Crunchy Cream,Ovomaltine,Spreads,Coop,4.90,400,g,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/ovomaltine-crunchy-cream-chocolate-spread/p/6530622,2026-10-29,20% from 2,Switzerland,yes,no
+nutella|nutella,Nutella,Nutella,Spreads,Coop,3.20,200,g,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/nutella-chocolate-hazelnut-spread/p/3032394,2026-10-29,,France,unknown,no
+caotina|crème chocolat,Crème Chocolat,Caotina,Spreads,Coop,4.95,300,g,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/caotina-creme-chocolat/p/7239504,2026-10-29,20% from 2,Switzerland,yes,no
+prix garantie|hazelnut spread,Hazelnut Spread,Prix Garantie,Spreads,Coop,2.75,600,g,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/prix-garantie-hazelnut-spread/p/6539640,2026-10-29,,Belgium,unknown,no
+ovomaltine|crunchy biscuit,Crunchy Biscuit,Ovomaltine,Biscuits,Coop,4.35,250,g,https://www.coop.ch/en/food/sweets-snacks/cookies-sweet-biscuits/cookies-with-chocolate/chocolate-added/ovomaltine-crunchy-biscuit/p/3668852,2026-10-29,,Switzerland,unknown,no
+ovomaltine|chocolate,Chocolate,Ovomaltine,Chocolate,Coop,3.20,100,g,https://www.coop.ch/en/food/sweets-snacks/chocolate-confectionery/chocolate-bars/milk/ovomaltine-chocolate/p/3003053,2026-10-29,,Switzerland,unknown,no
