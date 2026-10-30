@@ -23,3 +23,4 @@ offers = load_offers(DATA_FILE) # call the function and store the returned list 
 for offer in offers:
     print(offer["product_id"], end=" - ")
     print(offer["name"], end=" - ")
+    print(offer["source_url"])
