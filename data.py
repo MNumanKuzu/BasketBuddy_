@@ -24,3 +24,6 @@ for offer in offers:
     print(offer["product_id"], end=" - ")
     print(offer["name"], end=" - ")
     print(offer["source_url"])
+
+
+#bread, eggs, milk, pasta, flour, meat, water, fish, sauces, sweets.
