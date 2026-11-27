@@ -1,53 +1,67 @@
-# Muhammed does the shopping
+# Checking the shopping budget
 
-#checking budget
 def ask_budget():
     is_running = True
-    
+
     while is_running:
-       
-        text = input("Enter Budget:")
+        text = input("Enter budget in CHF: ")
+
         try:
             budget = float(text)
+
+            if budget > 0:
+                is_running = False
+                return budget
+            else:
+                print("Enter a number higher than zero.")
+
         except ValueError:
-            print(f"Budget out of range: {text}")
-            continue
-        if budget <= 0:
-            print("Enter a number higher than zero")
-        else:
-            is_running = False
-            return budget # stores the number (budget)
+            print(f"Invalid budget: {text}")
+            print("Please enter a valid numerical amount.")
 
 
-#check the cart
-
+# Check the shopping-list totals against the budget
 def check_cart(totals, missing):
     budget = ask_budget()
 
     for market in totals:
         total = totals[market]
-        missing_products = missing[market] 
+        missing_products = missing[market]
 
+        print(f"\n--- {market} ---")
+
+        # A complete final cost cannot be confirmed if products are missing
         if len(missing_products) > 0:
-            print("Cost cant be confirmed")
+            print("The final cost cannot be confirmed.")
+            print("Some products are missing.")
         elif total <= budget:
             money_left = budget - total
-            print(f"Total: {total:.2f} -- Budget: {budget:.2f} -- Money Left: {money_left:.2f}")
-            print("Within the Budget")
+
+            print(f"Total: CHF {total:.2f}")
+            print(f"Budget: CHF {budget:.2f}")
+            print(f"Money left: CHF {money_left:.2f}")
+            print("Within the budget.")
         else:
             money_over = total - budget
-            print(f"Total: {total:.2f} -- Budget: {budget:.2f} -- Over Budget By: {money_over:.2f}")
-            print("Over the Budget")
 
-totals = {"Coop": 23.90, "Migros": 19.95, "Denner": 18.10}
-missing = {"Coop": [], "Migros": [], "Denner": []}
+            print(f"Total: CHF {total:.2f}")
+            print(f"Budget: CHF {budget:.2f}")
+            print(f"Over budget by: CHF {money_over:.2f}")
+            print("Over the budget.")
 
-check_cart(totals, missing)
 
-#Story 9 DONE
+# Example data for testing this file separately
+if __name__ == "__main__":
+    totals = {
+        "Coop": 23.90,
+        "Migros": 19.95,
+        "Denner": 18.10
+    }
 
-#Story 7
+    missing = {
+        "Coop": [],
+        "Migros": [],
+        "Denner": []
+    }
 
-import csv
-from data import load_offers, DATA_FILE
-
+    check_cart(totals, missing)
