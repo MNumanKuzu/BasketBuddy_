@@ -1,0 +1,88 @@
+﻿product_id,category,brand,name,english
+1100767,bread,IP-SUISSE,IP-SUISSE Laugensandwich-Brötchen,pretzel sandwich roll
+1003434,bread,IP-SUISSE,IP-SUISSE Buttergipfeli,butter croissants
+1003433,bread,IP-SUISSE,IP-SUISSE Butterzopf,butter plait loaf
+1100298,bread,Denner,Laugenbuttergipfel,pretzel butter croissant
+1130711,bread,Denner,Safranbrioche,saffron brioche
+1100295,bread,Denner,Buttergipfel,butter croissant
+1002296,bread,Denner,Kürbiskernbrötchen,pumpkin seed roll
+1100494,bread,Denner,Laugenkranz,pretzel ring loaf
+1002304,bread,Denner,Olivenbrot,olive bread
+1103564,bread,Denner,Schoggiweggli,chocolate roll
+1002344,bread,Denner,Maisbrot,corn bread
+1100771,bread,Denner,Semmeli,bread roll
+1100764,bread,Denner,Butterweggli,butter roll
+1100054,bread,Denner,Feigenbrot,fig bread
+1130026,bread,Denner,Krustenkranz dunkel,dark crusty ring loaf
+1100760,bread,Denner,Laugenbrezel mit Butter,butter pretzel
+1100290,bread,Denner,Dunkles Steinofenbrötchen,dark stone-oven roll
+1100773,bread,Denner,Rustico Gipfel,rustic croissant
+1104432,bread,Denner,Butter-Laugenspitz,butter pretzel roll
+1104426,bread,Denner,Holzofenbrot hell,light wood-oven bread
+1104433,bread,Denner,Laugenbrezel Sonnenblumenkerne,sunflower seed pretzel
+1022373,chocolate,Storck,Storck Merci Winter Chocolate,
+1003792,chocolate,Chocolation,Chocolation Suisse Weihnachtsmischung,Christmas mix
+1021760,chocolate,Chocolation,Chocolation Suisse Croquetten,
+1003793,chocolate,Chocolation,Chocolation Suisse Branches,
+1004223,chocolate,Chocolation,Chocolation Suisse Samichläuse,chocolate Santas
+1003192,chocolate,Chocolation,Chocolation Suisse Baumschmuck,tree decorations
+1102383,chocolate,Chocolation,Chocolation Suisse Kugeln,chocolate balls
+1004117,chocolate,Chocolation,Chocolation Suisse Crispy-Samichlaus,
+1118994,chocolate,Chocolation,Chocolation Suisse Kugeln Milch,
+1119027,chocolate,Chocolation,Chocolation Kugeln assortiert,
+1119131,chocolate,Chocolation,Chocolation Weihnachtsmischung,
+1102424,chocolate,Cailler,Cailler Chocolat Noir Pralinés,
+1102374,chocolate,,Milchschokolade-Herzli,milk chocolate hearts
+1021233,chocolate,Cailler,Cailler Milch,chocolate bar
+1021173,chocolate,Cailler,Cailler Tafelschokolade Milch-Nuss,
+1021436,chocolate,Cailler,Cailler Tafelschokolade Milch,
+1022428,chocolate,Cailler,Cailler Tafelschokolade Milch mit ganzen Haselnüssen,
+1036260,chocolate,Cailler,Cailler Tafelschokolade Milch,multipack
+1036261,chocolate,Cailler,Cailler Tafelschokolade Milch-Ganze Haselnüsse,multipack
+1031197,chocolate,Lindt,Lindt Lindor Kugeln Milch,75 g
+1021205,chocolate,Lindt,Lindt Lindor Kugeln Milch,200 g
+1117920,chocolate,Lindt,Lindt Lindor Kugeln Milch,500 g
+1021691,chocolate,Lindt,Lindt Lindor Kugeln Milch,gift box
+1117951,chocolate,Lindt,Lindt Lindor Kugeln,gift box
+1140199,chocolate,Lindt,Lindt Napolitains Weihnachtsmischung Milch,250 g
+1140197,chocolate,Lindt,Lindt Napolitains Weihnachtsmischung Milch,500 g
+1118021,chocolate,Lindt,Lindt Santa Milch,
+1020443,chocolate,Lindt,Lindt Teddy Boy,
+1021641,chocolate,Lindt,Lindt Teddy Girl,
+1022158,chocolate,Lindt,Lindt Teddy mit Pullover,
+1021336,chocolate,Camille Bloch,Camille Bloch Torino Milch,tree decorations
+1022378,chocolate,Camille Bloch,Camille Bloch Torino Milch,sharing pack
+1115189,chocolate,Camille Bloch,Camille Bloch Fässli Kirsch,
+1118520,chocolate,Nestlé,Nestlé After Eight Caramel,
+1031209,chocolate,Favarger,Favarger Avelines Pralinés,
+1116088,chocolate,Bibichoc,Bibichoc Schweizer Münzen,chocolate coins
+1003346,eggs,,Schweizer Bio-Eier,Swiss organic eggs
+1105182,eggs,IP-SUISSE,IP-SUISSE Eier aus Freilandhaltung,free-range eggs
+1101215,fish,Arctic Fish,Arctic Fish Lachsrückenfilet,smoked salmon fillet
+1021714,mayo,Thomy,Thomy Mayonnaise à la française,
+1021854,mayo,Thomy,Thomy Mayonnaise bio,
+1003369,meat,IP-SUISSE,IP-SUISSE Fleischkäse,meat loaf
+1003154,milk,Denner,Denner Milchdrink,
+1003788,milk,Emmi,Emmi Bio-Milchdrink,
+1002943,milk,IP-SUISSE,IP-SUISSE Wiesenmilch Milchdrink,
+1023582,pasta,Hero,Hero Eier-Ravioli,ravioli
+1028633,water,Denner,Denner Mineralwasser,still
+1028632,water,Denner,Denner Mineralwasser,sparkling
+1028360,water,Vittel,Vittel Mineralwasser,
+1008949,meat alternative,Garden Gourmet,Garden Gourmet Vegetarian Meatballs,
+1008743,meat alternative,Denner,Denner Fleischkäse-Alternative Vegan,
+1002908,cream,Denner,Denner Halbrahm,half cream
+1008689,dessert,Andros,Andros Mousse au chocolat,vegan
+1002190,pastry,Denner,Rahmchüechli,cream tartlet
+1003109,pastry dough,Denner,Kuchenteig,round pastry sheet
+1002609,crackers,Denner,Crackers mit IP-SUISSE Mehl,
+1006047,dried fruit,,Mehlfeigen,dried figs
+1100972,potatoes,,Kartoffeln mehligkochend,floury potatoes
+1006054,potatoes,IP-SUISSE,IP-SUISSE Kartoffeln,
+1101100,salad,Mmmh,Mmmh Mischsalat Gärtnersalat,
+1101064,salad,Mmmh,Mmmh Mischsalat Back to the roots,
+1101106,salad,Mmmh,Mmmh Mischsalat Endivien/Zuckerhut,
+1101066,salad,Mmmh,Mmmh Mischsalat Standard,
+1101063,salad,Mmmh,Mmmh Mischsalat Rustico,
+1101065,salad,Mmmh,Mmmh Mischsalat Salatbouquet,
+1101105,salad,Mmmh,Mmmh Bio Mischsalat,
