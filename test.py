@@ -98,7 +98,7 @@ def parse_quantity(quantity):
     return packs * amount, unit
 
 
-def coop_parser(html):
+def coop_parser(html, category):
     for card in html.css("a.productTile"):
 
         name_element = card.css_first(".productTile-details__name-value").text()
@@ -128,7 +128,6 @@ def coop_parser(html):
         # print(item_id, link)
 
         brand = card.css_first("span.productTile__productMeta-value-item").text()
-        category = card.attributes.get("data-udo-cat2")
         promotion = get_attribute(
             card, "span.productTile__price-text-saving-inner", "data-udo-coupon"
         )
@@ -284,13 +283,13 @@ for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
     text = path.read_text(encoding="utf-8")  # reads the text into one long string
     html = LexborHTMLParser(text)  # turns the string into a tree we can search
     print(path.name, "->", len(html.css("a.productTile")), "cards")
-    coop_parser(html)
+    coop_parser(html, path.stem.split("_")[0])  # "milk_2" -> "milk"
 
 for path in sorted(Path("pages/migros").glob("*.htm*")):  # matches .html and .htm
     text = path.read_text(encoding="utf-8")  # reads the text into one long string
     html = LexborHTMLParser(text)  # turns the string into a tree we can search
     print(path.name, "->", len(html.css("article.product-card")), "cards")
-    migros_parser(html, path.stem)
+    migros_parser(html, path.stem.split("_")[0])  # "milk_2" -> "milk"
 
 
 # this has to be at the end so it write to the file
