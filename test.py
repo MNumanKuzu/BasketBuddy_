@@ -46,6 +46,14 @@ def get_attribute(card, selector, attribute_name):
     return element.attributes.get(attribute_name)
 
 
+# same as the attribute fetcher but this one fetches the name | .text() instead
+def get_text(card, selector):
+    element = card.css_first(selector)
+    if element is None:
+        return None
+    return " ".join(element.text().split())
+
+
 def parse_quantity(quantity):
     # Turns size text like "2x 6l" into a number and a unit: (12.0, "l").
     # Always returns TWO values, so the caller can write: amount, unit = parse_quantity(...)
@@ -85,8 +93,7 @@ def parse_quantity(quantity):
     # Total amount = packs x amount per pack: "2x 6l" -> 2 * 6.0 = 12.0
     return packs * amount, unit
 
-
-def coop_parser(html):
+    # def coop_parser(html):
     for card in html.css("a.productTile"):
 
         name_element = card.css_first(".productTile-details__name-value").text()
@@ -175,6 +182,76 @@ def coop_parser(html):
         )
 
 
+def migros_parser(html, category):
+    for card in html.css("article.product-card"):
+
+        # only the product name ("Oat Drink"), not brand + description.
+        # ^= means "starts with", because the number after "product-name-" changes on every card
+        name = get_text(card, '[data-testid^="product-name-"]')
+
+        quantity_element = card.css_first(".weight-price-unit")
+        quantity = (
+            " ".join(quantity_element.text().split()) if quantity_element else None
+        )
+
+        amount, unit = parse_quantity(quantity)
+
+        if quantity and name.endswith(quantity):
+            name = name[: -len(quantity)].strip()
+
+        item_id = card.attributes.get(
+            "id"
+        )  # reads the attributes of the card itself. No css_first is needed, because the ID sits on the div
+        link = card.css_first("a.show-product-image").attributes.get("href")
+        # first finds the link inside the card, then reads its href.
+        # print(item_id, link)
+
+        brand = get_text(card, "span.name")
+        promotion = get_text(card, 'span.badge-promo span[data-testid="description"]')
+        print(promotion)
+        # category1 = card.attributes.get("data-udo-cat1")
+        # category3 = card.attributes.get("data-udo-cat3")
+        # category0 = card.attributes.get("data-udo-cat0")
+        print(category)
+        # print("0: ", category0)
+        # print("1: ", category1)
+        # print("3: ", category3)
+        # print(brand)
+
+        price_text = get_text(card, "span.actual")
+        match = re.search(r"\d+(\.\d+)?", price_text)
+        price = float(match.group()) if match else None
+        # print(link)
+
+        description_element = card.css_first("span.desc")
+        description = description_element.text().lower() if description_element else ""
+        print(description)
+
+        lactose_free = "lactose" in description
+        vegan = "vegan" in description
+        vegetarian = "vegetarian" in description or vegan
+        print(vegetarian)
+
+        items.append(
+            Items(
+                product_id=item_id,
+                name=name,
+                brand=brand,
+                category=category,
+                price=price,
+                quantity=amount,
+                unit=unit,
+                promotion=promotion,
+                supermarket="Migros",
+                date_checked=date_checked,
+                lactose_free=lactose_free,
+                vegan=vegan,
+                vegetarian=vegetarian,
+                source_url=link,
+            )
+        )
+
+
 # for card in html.css("a.productTile"):
 #     price = float(
 #         get_attribute(
@@ -196,11 +273,17 @@ for size in ["1kg", "500g", "2x 250g", "big", "1l", "500ml", "100cl"]:
         print(size, "->", match.group(1), match.group(2))
 
 # Go through every saved Coop page (milk_1.html, bread_1.html, ...)
-for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
+# for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
+#     text = path.read_text(encoding="utf-8")  # reads the text into one long string
+#     html = LexborHTMLParser(text)  # turns the string into a tree we can search
+#     print(path.name, "->", len(html.css("a.productTile")), "cards")
+#     coop_parser(html)
+
+for path in sorted(Path("pages/migros").glob("*.htm*")):  # matches .html and .htm
     text = path.read_text(encoding="utf-8")  # reads the text into one long string
     html = LexborHTMLParser(text)  # turns the string into a tree we can search
     print(path.name, "->", len(html.css("a.productTile")), "cards")
-    coop_parser(html)
+    migros_parser(html, path.stem)
 
 
 # this has to be at the end so it write to the file
