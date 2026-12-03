@@ -5,6 +5,7 @@ import csv
 from dataclasses import dataclass, asdict, fields
 from datetime import date
 from pathlib import Path
+import unicodedata
 
 
 @dataclass
@@ -51,7 +52,10 @@ def get_text(card, selector):
     element = card.css_first(selector)
     if element is None:
         return None
-    return " ".join(element.text().split())
+    text = element.text()
+    # remove invisible "format" characters (zero-width spaces, U+FEFF, ...)
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    return " ".join(text.split())
 
 
 def parse_quantity(quantity):
@@ -93,7 +97,8 @@ def parse_quantity(quantity):
     # Total amount = packs x amount per pack: "2x 6l" -> 2 * 6.0 = 12.0
     return packs * amount, unit
 
-    # def coop_parser(html):
+
+def coop_parser(html):
     for card in html.css("a.productTile"):
 
         name_element = card.css_first(".productTile-details__name-value").text()
@@ -219,9 +224,11 @@ def migros_parser(html, category):
         # print(brand)
 
         price_text = get_text(card, "span.actual")
-        match = re.search(r"\d+(\.\d+)?", price_text)
-        price = float(match.group()) if match else None
-        # print(link)
+        if price_text is not None:
+            match = re.search(r"\d+(\.\d+)?", price_text)
+            price = float(match.group()) if match else None
+        else:
+            price = None
 
         description_element = card.css_first("span.desc")
         description = description_element.text().lower() if description_element else ""
@@ -273,16 +280,16 @@ for size in ["1kg", "500g", "2x 250g", "big", "1l", "500ml", "100cl"]:
         print(size, "->", match.group(1), match.group(2))
 
 # Go through every saved Coop page (milk_1.html, bread_1.html, ...)
-# for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
-#     text = path.read_text(encoding="utf-8")  # reads the text into one long string
-#     html = LexborHTMLParser(text)  # turns the string into a tree we can search
-#     print(path.name, "->", len(html.css("a.productTile")), "cards")
-#     coop_parser(html)
+for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
+    text = path.read_text(encoding="utf-8")  # reads the text into one long string
+    html = LexborHTMLParser(text)  # turns the string into a tree we can search
+    print(path.name, "->", len(html.css("a.productTile")), "cards")
+    coop_parser(html)
 
 for path in sorted(Path("pages/migros").glob("*.htm*")):  # matches .html and .htm
     text = path.read_text(encoding="utf-8")  # reads the text into one long string
     html = LexborHTMLParser(text)  # turns the string into a tree we can search
-    print(path.name, "->", len(html.css("a.productTile")), "cards")
+    print(path.name, "->", len(html.css("article.product-card")), "cards")
     migros_parser(html, path.stem)
 
 
