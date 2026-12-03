@@ -116,21 +116,21 @@ def parse_quantity(quantity):
     return None, None
 
 
+def parse_price(price_text):
+    # Turns price text into a number: "2.45 " -> 2.45, "4.90*" -> 4.9.
+    # Swiss shops write whole francs and zero francs with a dash: "2.–" = 2.00, "–.95" = 0.95,
+    # so the dash becomes a 0 first.
+    if price_text is None:
+        return None
+    match = re.search(r"\d+(\.\d+)?", price_text.replace("–", "0"))
+    return float(match.group()) if match else None
+
+
 def coop_parser(html, category):
     for card in html.css("a.productTile"):
 
-        name_element = card.css_first(".productTile-details__name-value").text()
-        # print(repr(name_element.text())) #• repr(...) prints the string with its quotes and shows hidden characters. \n is a line break. Use repr whenever text looks strange: it shows you exactly what is there.
-        words = name_element.split()
-        # print(words)
-        name = " ".join(words)
-        # print(name)
-
-        quantity_element = card.css_first(".productTile__quantity-text")
-        quantity = (
-            " ".join(quantity_element.text().split()) if quantity_element else None
-        )
-
+        name = get_text(card, ".productTile-details__name-value")
+        quantity = get_text(card, ".productTile__quantity-text")
         amount, unit = parse_quantity(quantity)
 
         if quantity and name.endswith(quantity):
@@ -139,10 +139,8 @@ def coop_parser(html, category):
         item_id = card.attributes.get(
             "id"
         )  # reads the attributes of the card itself. No css_first is needed, because the ID sits on the div
-        link = urljoin(
-            "https://www.coop.ch",
-            card.css_first("a.productTile").attributes.get("href"),
-        )  # first finds the link inside the card, then reads its href.
+        # the card is itself the <a> link; its href is relative, so add the shop's address
+        link = urljoin("https://www.coop.ch", card.attributes.get("href"))
         # print(item_id, link)
 
         # get_text gives "" for an empty brand; "or None" turns that into None like the others
@@ -150,11 +148,9 @@ def coop_parser(html, category):
         promotion = get_attribute(
             card, "span.productTile__price-text-saving-inner", "data-udo-coupon"
         )
-        print(promotion)
         # category1 = card.attributes.get("data-udo-cat1")
         # category3 = card.attributes.get("data-udo-cat3")
         # category0 = card.attributes.get("data-udo-cat0")
-        print(category)
         # print("0: ", category0)
         # print("1: ", category1)
         # print("3: ", category3)
@@ -170,20 +166,10 @@ def coop_parser(html, category):
         # print(price)
         # print(link)
 
-        lactose_free = False
-        lactose_check = card.css_first(".icon-declaration_lactose_free")
-        if lactose_check is not None:
-            lactose_free = True
-
-        vegan = False
-        vegan_check = card.css_first(".icon-declaration_vegan")
-        if vegan_check is not None:
-            vegan = True
-
-        vegetarian = False
-        vegetarian_check = card.css_first(".icon-declaration_vegetarian")
-        if vegetarian_check is not None:
-            vegetarian = True
+        # True when the card has the label icon, False when it doesn't
+        lactose_free = card.css_first(".icon-declaration_lactose_free") is not None
+        vegan = card.css_first(".icon-declaration_vegan") is not None
+        vegetarian = card.css_first(".icon-declaration_vegetarian") is not None
 
         items.append(
             Items(
@@ -212,11 +198,7 @@ def migros_parser(html, category):
         # ^= means "starts with", because the number after "product-name-" changes on every card
         name = get_text(card, '[data-testid^="product-name-"]')
 
-        quantity_element = card.css_first(".weight-price-unit")
-        quantity = (
-            " ".join(quantity_element.text().split()) if quantity_element else None
-        )
-
+        quantity = get_text(card, ".weight-price-unit")
         amount, unit = parse_quantity(quantity)
 
         if quantity and name.endswith(quantity):
@@ -233,31 +215,22 @@ def migros_parser(html, category):
         # A card without one is Migros's own product.
         brand = get_text(card, "span.name") or "Migros"
         promotion = get_text(card, 'span.badge-promo span[data-testid="description"]')
-        print(promotion)
         # category1 = card.attributes.get("data-udo-cat1")
         # category3 = card.attributes.get("data-udo-cat3")
         # category0 = card.attributes.get("data-udo-cat0")
-        print(category)
         # print("0: ", category0)
         # print("1: ", category1)
         # print("3: ", category3)
         # print(brand)
 
-        price_text = get_text(card, "span.actual")
-        if price_text is not None:
-            match = re.search(r"\d+(\.\d+)?", price_text)
-            price = float(match.group()) if match else None
-        else:
-            price = None
+        price = parse_price(get_text(card, "span.actual"))
 
-        description_element = card.css_first("span.desc")
-        description = description_element.text().lower() if description_element else ""
-        print(description)
+        # "or ''": a card without a description gives an empty text instead of None
+        description = (get_text(card, "span.desc") or "").lower()
 
         lactose_free = "lactose" in description
         vegan = "vegan" in description
         vegetarian = "vegetarian" in description or vegan
-        print(vegetarian)
 
         items.append(
             Items(
@@ -291,10 +264,6 @@ with open("pages/denner/products.csv", encoding="utf-8-sig") as f:
     for row in csv.DictReader(f):
         DENNER_PRODUCTS[row["product_id"]] = row
 
-# Ids already added. Outside the function so it works across all Denner files:
-# the same product can be in two files (chocolates in chocolate.htm and milk.htm).
-denner_seen_ids = set()
-
 
 def denner_parser(html, category):
     # The categories Coop and Migros have. Denner products in any other
@@ -316,10 +285,6 @@ def denner_parser(html, category):
         id_match = re.search(r"~p(\d+)", link) if link else None
         item_id = id_match.group(1) if id_match else None
 
-        if item_id in denner_seen_ids:
-            continue  # skip the duplicate
-        denner_seen_ids.add(item_id)
-
         # the hand-made category wins; otherwise keep the one from the file name
         by_hand = DENNER_PRODUCTS.get(item_id, {})
         product_category = by_hand.get("category") or category
@@ -327,13 +292,8 @@ def denner_parser(html, category):
         if product_category not in our_categories:
             continue  # e.g. salad or potatoes: Coop and Migros have no such category
 
-        # Prices look like "5.95", "4.90*", "–.95" (= 0.95) or "2.–" (= 2.00).
-        # Turn the dash into a 0, then take the number.
-        price_text = get_text(card, ".price-tag__final-price")
-        price = None
-        if price_text is not None:
-            match = re.search(r"\d+(\.\d+)?", price_text.replace("–", "0"))
-            price = float(match.group()) if match else None
+        # Prices look like "5.95", "4.90*", "–.95" (= 0.95) or "2.–" (= 2.00)
+        price = parse_price(get_text(card, ".price-tag__final-price"))
 
         # The subline is German and holds a description plus the size,
         # e.g. "ohne Kohlensäure, 1,5 Liter" or "frischback, 6 Stück, 240 g".
@@ -403,32 +363,22 @@ def denner_parser(html, category):
 #     print(price)
 
 
-for size in ["1kg", "500g", "2x 250g", "big", "1l", "500ml", "100cl"]:
-    match = re.search(r"(\d+)\s*(kg|g|l|ml|cl)", size)
+# Each supermarket: the folder with its saved pages, how its product cards are
+# marked in the HTML, and the function that reads them.
+# Denner must come last: it uses the categories Coop and Migros have.
+SUPERMARKETS = [
+    ("pages/coop", "a.productTile", coop_parser),
+    ("pages/migros", "article.product-card", migros_parser),
+    ("pages/denner", "div.product-item", denner_parser),
+]
 
-    if match is None:
-        print(size, "-> no match")
-    else:
-        print(size, "->", match.group(1), match.group(2))
-
-# Go through every saved Coop page (milk_1.html, bread_1.html, ...)
-for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
-    text = path.read_text(encoding="utf-8")  # reads the text into one long string
-    html = LexborHTMLParser(text)  # turns the string into a tree we can search
-    print(path.name, "->", len(html.css("a.productTile")), "cards")
-    coop_parser(html, path.stem.split("_")[0])  # "milk_2" -> "milk"
-
-for path in sorted(Path("pages/migros").glob("*.htm*")):  # matches .html and .htm
-    text = path.read_text(encoding="utf-8")  # reads the text into one long string
-    html = LexborHTMLParser(text)  # turns the string into a tree we can search
-    print(path.name, "->", len(html.css("article.product-card")), "cards")
-    migros_parser(html, path.stem.split("_")[0])  # "milk_2" -> "milk"
-
-for path in sorted(Path("pages/denner").glob("*.htm*")):  # matches .html and .htm
-    text = path.read_text(encoding="utf-8")  # reads the text into one long string
-    html = LexborHTMLParser(text)  # turns the string into a tree we can search
-    print(path.name, "->", len(html.css("div.product-item")), "cards")
-    denner_parser(html, path.stem.split("_")[0])  # "bread_2" -> "bread"
+for folder, card_selector, parser in SUPERMARKETS:
+    # every saved page in the folder (milk_1.htm, bread.html, ...): matches .html and .htm
+    for path in sorted(Path(folder).glob("*.htm*")):
+        text = path.read_text(encoding="utf-8")  # reads the text into one long string
+        html = LexborHTMLParser(text)  # turns the string into a tree we can search
+        print(path, "->", len(html.css(card_selector)), "cards")
+        parser(html, path.stem.split("_")[0])  # "milk_2" -> "milk"
 
 
 # Fixes made by hand, in manual_fixes.csv. One row per product; supermarket + product_id find it.
