@@ -4,6 +4,7 @@ import re
 import csv
 from dataclasses import dataclass, asdict, fields
 from datetime import date
+from pathlib import Path
 
 
 @dataclass
@@ -27,14 +28,6 @@ class Items:
 items = []
 date_checked = date.today().strftime("%d.%m.%Y")
 
-with open("pages/coop/milk_1.html", encoding="utf-8") as k:
-    text = k.read()  # reads the text into one long string
-
-html = LexborHTMLParser(text)  # turns the string into an array
-cards = html.css(
-    "a.productTile"
-)  # finds all elements mathing the selector and gives back a list
-print(len(cards))
 
 # for card in html.css("a.productTile"):
 #     name_element = card.css_first(".productTile-details__name-value").text()
@@ -93,7 +86,7 @@ def parse_quantity(quantity):
     return packs * amount, unit
 
 
-def coop_parser():
+def coop_parser(html):
     for card in html.css("a.productTile"):
 
         name_element = card.css_first(".productTile-details__name-value").text()
@@ -202,7 +195,15 @@ for size in ["1kg", "500g", "2x 250g", "big", "1l", "500ml", "100cl"]:
     else:
         print(size, "->", match.group(1), match.group(2))
 
+# Go through every saved Coop page (milk_1.html, bread_1.html, ...)
+for path in sorted(Path("pages/coop").glob("*.htm*")):  # matches .html and .htm
+    text = path.read_text(encoding="utf-8")  # reads the text into one long string
+    html = LexborHTMLParser(text)  # turns the string into a tree we can search
+    print(path.name, "->", len(html.css("a.productTile")), "cards")
+    coop_parser(html)
 
+
+# this has to be at the end so it write to the file
 with open("test.csv", "w", newline="", encoding="utf-8") as k:
     writer = csv.DictWriter(k, fieldnames=[field.name for field in fields(Items)])
     writer.writeheader()
