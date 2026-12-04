@@ -272,3 +272,33 @@ def calculate_savings(offers):
     percentage = savings / reference_price * 100
     print(f"You could save {format_chf(savings)} ({percentage:.1f} %) "
           f"by buying at {cheapest_offer['supermarket']}.")
+
+
+
+# Section 5: Menu for Can's part
+def compare_menu(offers):
+    running = True
+    while running:
+        print("\n--- Compare Prices and Savings ---")
+        print("1 - Compare package prices")
+        print("2 - Compare prices per unit")
+        print("3 - Calculate potential savings")
+        print("0 - Back")
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            compare_package_prices(offers)
+        elif choice == "2":
+            compare_unit_prices(offers)
+        elif choice == "3":
+            calculate_savings(offers)
+        elif choice == "0":
+            running = False
+        else:
+            print("Error: Invalid option.")
+
+
+# Start this file alone for testing
+if __name__ == "__main__":
+    offers = load_offers(DATA_FILE)
+    compare_menu(offers)
