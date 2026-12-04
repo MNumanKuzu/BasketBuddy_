@@ -1,0 +1,55 @@
+# BasketBuddy: notes for the team
+
+## Kris: `data.py` and the dataset (stories 1–3)
+
+**Blocking for stories 4–6 and story 8**
+
+1. **No product exists at more than one supermarket yet.** All 6 rows in `offers.csv`
+   are Coop. With this file, every price comparison, savings calculation and
+   shopping-list comparison will say "no comparison possible" or "incomplete".
+   We need the same products from Coop, Migros and Denner in `offers.csv`.
+2. **`test.csv` uses store-specific product IDs** (e.g. `3741897`). Of its 1,665 rows,
+   1,665 IDs are different and 0 IDs appear in more than one supermarket, so nothing can
+   be matched across stores. If `test.csv` becomes our dataset, the `product_id` needs to
+   follow the agreed style (`brand|name`, like `offers.csv`) so the same product gets the
+   same ID everywhere (story 2).
+3. **Units are not standardised (story 2).** `test.csv` contains `g`, `kg`, `ml`, `l`,
+   `pcs` and `cl`. README says units must be converted to a fixed set
+   (g, kg, ml, l, piece). `add_offer` also accepts any text as a unit. My code accepts
+   `pcs` and `cl` too, but the shopping-list comparison (`compare_lists.py`) compares unit
+   text directly, so mixed spellings will show products as missing there.
+
+**Acceptance criteria from README I could not find in `data.py`**
+
+4. Story 2: detecting a duplicate offer (same product, supermarket and package quantity)
+   and informing the user.
+5. Story 2: flagging an uncertain match and asking the user to confirm or reject it.
+6. Story 3: when an offer for the same product, supermarket and package quantity already
+   exists, updating its price/date instead of adding a duplicate
+   (`add_offer` and `import_offers` always append).
+7. Column order in `test.csv` differs from `CSV_COLUMNS` (it has `vegan`, no `origin`).
+   This only matters if we switch files.
+
+**Style (PEP 8)**: `pycodestyle data.py` reports 18 issues, mostly lines over 79
+characters and a few missing blank lines between functions (lines 57, 68, 70, 78).
+
+## Muhammed: `shopping_list.py`, `compare_lists.py`
+
+1. **Change quantity / remove product ask for a product ID, but the shopping list does
+   not show IDs** (`show_shopping_list` prints name, quantity and packages only). The user
+   has no way to know what to type. Showing the ID, or choosing by number, would fix it.
+2. `compare_lists.py` compares `offer["unit"]` and `item["unit"]` as text, so `500 g` vs
+   `1 kg` of the same product counts as missing. Fine once Kris's unit standardisation is
+   done and quantities are converted; otherwise worth handling.
+3. Style: `pycodestyle` reports 4 issues in `shopping_list.py` and 1 in
+   `compare_lists.py` (long lines).
+
+## Mischa: `browse.py`
+
+No functional problems found. `pycodestyle` reports 3 small issues (long lines /
+blank lines).
+
+---
+How I checked: read all files from the repo ZIP (main branch, 4 Dec 2026), ran
+`pycodestyle` on each, and counted product IDs and units in `test.csv` with a short
+script. Nothing in the repo was changed.
