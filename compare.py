@@ -127,3 +127,35 @@ def count_supermarkets(offer_list):
         if offer["supermarket"] not in markets:
             markets.append(offer["supermarket"])
     return len(markets)
+
+
+
+# Section 2 - Story 4: Compare package prices
+def compare_package_prices(offers):
+    product_id = choose_product(offers)
+    if product_id is None:
+        return
+
+    quantity = choose_quantity(offers, product_id)
+    matching = find_offers(offers, product_id, quantity)
+
+    # A comparison needs offers from at least two supermarkets
+    if count_supermarkets(matching) < 2:
+        print("Only one supermarket has an offer for this product and "
+              "package quantity. No comparison is possible.")
+        return
+
+    # Sort from cheapest to most expensive
+    matching.sort(key=get_price)
+    lowest_price = round(matching[0]["price"], 2)
+
+    print(f"\n{'Supermarket':<12}{'Quantity':<10}{'Price':<12}Date checked")
+    for offer in matching:
+        line = (f"{offer['supermarket']:<12}"
+                f"{format_quantity(offer):<10}"
+                f"{format_chf(offer['price']):<12}"
+                f"{offer['date_checked']}")
+        # Highlight every offer that has the lowest price
+        if round(offer["price"], 2) == lowest_price:
+            line = line + "  <-- cheapest"
+        print(line)
