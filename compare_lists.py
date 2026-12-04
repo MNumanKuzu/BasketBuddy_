@@ -1,7 +1,19 @@
-import math
 from data import load_offers, DATA_FILE
 from shopping_list import load_shopping_list
 from shopping import check_cart
+
+
+# Compare product names, ignoring upper/lower case and extra spaces
+def same_name(name1, name2):
+    return name1.strip().lower() == name2.strip().lower()
+
+
+# Find the offer the user originally added to the shopping list
+def find_offer(offers, product_id):
+    for offer in offers:
+        if offer["product_id"] == product_id:
+            return offer
+    return None
 
 
 # Calculate the shopping-list total for each supermarket
@@ -18,26 +30,32 @@ def compare_totals(shopping_list, offers):
         # Check every product in the shopping list
         for item in shopping_list:
             product_found = False
+            original = find_offer(offers, item["product_id"])
 
-            # Find the matching offer for this supermarket
+            # Find the same product in this supermarket
             for offer in offers:
-                if (offer["product_id"] == item["product_id"]
-                        and offer["supermarket"] == market):
+                if offer["supermarket"] != market:
+                    continue
 
-                    # Compare package units before calculating the required packages
-                    if offer["unit"].lower() != item["unit"].lower():
-                        continue
+                # In its own supermarket, use exactly the product the user picked
+                if original is not None and original["supermarket"] == market:
+                    is_match = offer["product_id"] == original["product_id"]
 
-                    # Calculate how much of the product the user requested
-                    requested_quantity = item["quantity"] * item["packages"]
-
-                    # Calculate how many supermarket packages are needed
-                    packages_needed = math.ceil(
-                        requested_quantity / offer["quantity"]
+                # In other supermarkets: same name, brand and package size
+                # (e.g. Vittel 1 l, not Vittel 500 ml or Evian 1 l)
+                else:
+                    is_match = (
+                        same_name(offer["name"], item["name"])
+                        and offer["quantity"] == item["quantity"]
+                        and offer["unit"].lower() == item["unit"].lower()
                     )
+                    if original is not None:
+                        is_match = is_match and same_name(offer["brand"], original["brand"])
 
-                    # Add the cost of all required packages
-                    total += offer["price"] * packages_needed
+                if is_match:
+
+                    # Add the cost of all requested packages
+                    total += offer["price"] * item["packages"]
                     product_found = True
                     break
 

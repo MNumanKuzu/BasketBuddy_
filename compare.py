@@ -3,7 +3,7 @@
 from data import load_offers, DATA_FILE
 
 
-SUPERMARKET_NAMES = ["Coop", "Migros", "Denner"]
+SUPERMARKETS = ["Coop", "Migros", "Denner"]
 
 # Each unit is converted to a base unit before the price per unit
 # is calculated (story 5): grams -> kilograms, millilitres -> litres.
@@ -101,13 +101,13 @@ def choose_quantity(offers, product_id):
 def choose_supermarket():
     print("\nSupermarkets:")
     number = 0
-    for market in SUPERMARKET_NAMES:
+    for market in SUPERMARKETS:
         number = number + 1
         print(f"{number} - {market}")
 
     choice = ask_number("Choose a reference supermarket: ",
-                        len(SUPERMARKET_NAMES))
-    return SUPERMARKET_NAMES[choice - 1]
+                        len(SUPERMARKETS))
+    return SUPERMARKETS[choice - 1]
 
 
 # Returns all offers of a product with the given package quantity

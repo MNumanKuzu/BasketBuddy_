@@ -7,10 +7,10 @@ from data import load_offers, DATA_FILE
 def search_products(offers):
 
     # Ask for a search term until it is not empty
-    search_term = input("Enter a product name: ")
+    search_term = input("Enter a product name: ").strip()
     while search_term == "":
         print("Error: The search term cannot be empty.")
-        search_term = input("Enter a product name: ")
+        search_term = input("Enter a product name: ").strip()
 
     search_term = search_term.lower()
 
@@ -38,7 +38,9 @@ def search_products(offers):
     # Let the user choose a product
     selected = ""
     while selected == "":
-        choice = input("Choose a number: ")
+        choice = input("Choose a number (or 0 to go back): ").strip()
+        if choice == "0":
+            return
         number = 0
         for product_id in found:
             number = number + 1
@@ -52,7 +54,8 @@ def search_products(offers):
     for offer in offers:
         if offer["product_id"] == selected:
             print(offer["supermarket"], "-", offer["quantity"], offer["unit"], "-",
-                  "CHF", f"{offer['price']:.2f}", "-", offer["date_checked"])
+                  "CHF", f"{offer['price']:.2f}", "-", offer["date_checked"], "-",
+                  offer["source_url"])
 
 
 # Story 11: Browse products by category
@@ -74,7 +77,12 @@ def browse_categories(offers):
         for category in categories:
             print("-", category)
 
-        choice = input("Enter a category (or 0 to go back): ")
+        choice = input("Enter a category (or 0 to go back): ").strip().lower()
+
+        # find the category no matter how the user wrote it ("Bread" -> "bread")
+        for category in categories:
+            if category.lower() == choice:
+                choice = category
 
         if choice == "0":
             running = False
@@ -85,7 +93,8 @@ def browse_categories(offers):
                 if offer["category"] == choice:
                     if offer["product_id"] not in shown:
                         shown.append(offer["product_id"])
-                        print("-", offer["name"], "-", offer["brand"])
+                        print("-", offer["name"], "-", offer["brand"], "-",
+                              offer["supermarket"], "-", "CHF", f"{offer['price']:.2f}")
             input("Press Enter to go back.")
         else:
             print("Error: Invalid category.")

@@ -27,7 +27,7 @@ class Items:
 
 
 items = []
-date_checked = date.today().strftime("%Y-%m-%d")  # story 1: YYYY-MM-DD
+date_checked = date.today().strftime("%Y-%m-%d")  # story 1: DD-MM-YYYY
 
 
 # for card in html.css("a.productTile"):
@@ -387,6 +387,9 @@ for folder, card_selector, parser in SUPERMARKETS:
 #   category: "remove" drops the product (the shop's search returned things like
 #             "Bread Knife" or cat food); another category moves it there.
 #   brand, price, quantity, unit: values the page doesn't show.
+#   new_name: renames the product, so the same product has the same name in every
+#             supermarket (Migros only says "Mineral water", Coop says "Vittel ...").
+#             The name column is only there to make the file readable.
 with open("manual_fixes.csv", encoding="utf-8-sig") as f:
     manual_fixes = {(row["supermarket"], row["product_id"]): row for row in csv.DictReader(f)}
 
@@ -404,6 +407,8 @@ for item in items:
         item.quantity = float(fix["quantity"])
     if fix["unit"]:
         item.unit = fix["unit"]
+    if fix.get("new_name"):  # .get: older rows have no new_name cell
+        item.name = fix["new_name"]
 
 # Drop the removed products, and products listed twice:
 # the same product can be in two files (a loaf of bread in bread.htm and flour.htm).
@@ -424,7 +429,7 @@ items = kept
 
 
 # this has to be at the end so it write to the file
-with open("test.csv", "w", newline="", encoding="utf-8") as k:
+with open("offers.csv", "w", newline="", encoding="utf-8") as k:
     writer = csv.DictWriter(k, fieldnames=[field.name for field in fields(Items)])
     writer.writeheader()
     for item in items:

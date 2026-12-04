@@ -65,15 +65,15 @@ def is_positive_number(text):
     except ValueError:
         return False
 
+# the user types DD-MM-YYYY, but offers.csv (from the scraper) uses YYYY-MM-DD, so both are accepted
 def is_valid_date(text):
-    try:
-        text = datetime.strptime(text.strip(), "%d-%m-%Y").date()
-        if text > date.today():
-            return False
-        else:
-            return True
-    except ValueError:
-        return False
+    for date_format in ("%d-%m-%Y", "%Y-%m-%d"):
+        try:
+            checked = datetime.strptime(text.strip(), date_format).date()
+        except ValueError:
+            continue
+        return checked <= date.today()
+    return False
 
 def ask_until_valid(prompt, field_name, check_function):
     while True:
@@ -184,7 +184,6 @@ def add_offer(offers):
     offer["product_id"] = (
         f"{offer['brand']}|{offer['name']}".lower()
     )  # same style as offers.csv
-    o
     offers.append(offer)
     print("Offer added.")
     save_offers(offers, DATA_FILE)
