@@ -63,6 +63,13 @@ def is_valid_date(text):
             return True
     except ValueError:
         return False
+
+def ask_until_valid(prompt, field_name, check_function):
+    while True:
+        answer = input(prompt)
+        if check_function(answer):
+            return answer
+        print(f"Invalid {field_name}")
     
 
 
