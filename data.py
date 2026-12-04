@@ -67,7 +67,7 @@ def is_positive_number(text):
 
 def is_valid_date(text):
     try:
-        text= datetime.strptime(text.strip(), "%Y-%m-%d").date()
+        text = datetime.strptime(text.strip(), "%d-%m-%Y").date()
         if text > date.today():
             return False
         else:
@@ -81,6 +81,19 @@ def ask_until_valid(prompt, field_name, check_function):
         if check_function(answer):
             return answer.strip()
         print(f"Invalid {field_name}")
+
+
+# for the optional columns: pressing Enter leaves the value empty
+def ask_optional(prompt, field_name, check_function):
+    while True:
+        answer = input(prompt)
+        if not is_not_empty(answer) or check_function(answer):
+            return answer.strip()
+        print(f"Invalid {field_name}")
+
+
+def is_yes_no(text):
+    return text.strip().lower() in ("yes", "no")
 
 
 # Checks one offer (a dictionary). Returns a list of problems, empty if the offer is fine.
@@ -155,11 +168,23 @@ def add_offer(offers):
     offer["unit"] = ask_until_valid("Unit (g, kg, ml, l, piece): ", "unit", is_not_empty)
     offer["source_url"] = ask_until_valid("Source URL: ", "source_url", is_not_empty)
     offer["date_checked"] = ask_until_valid(
-        "Date checked (YYYY-MM-DD): ", "date_checked", is_valid_date
+        "Date checked (DD-MM-YYYY): ", "date_checked", is_valid_date
     )
+    # optional fields, Enter to skip
+    offer["promotion"] = ask_optional(
+        "Promotion (optional): ", "promotion", is_not_empty
+    )
+    offer["origin"] = ask_optional("Origin (optional): ", "origin", is_not_empty)
+    offer["vegetarian"] = ask_optional(
+        "Vegetarian? yes/no (optional): ", "vegetarian", is_yes_no
+    ).lower()
+    offer["lactose_free"] = ask_optional(
+        "Lactose free? yes/no (optional): ", "lactose_free", is_yes_no
+    ).lower()
     offer["product_id"] = (
         f"{offer['brand']}|{offer['name']}".lower()
     )  # same style as offers.csv
+    o
     offers.append(offer)
     print("Offer added.")
     save_offers(offers, DATA_FILE)
