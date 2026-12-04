@@ -159,3 +159,65 @@ def compare_package_prices(offers):
         if round(offer["price"], 2) == lowest_price:
             line = line + "  <-- cheapest"
         print(line)
+
+
+
+# Section 3 - Story 5: Compare prices per unit
+
+# Returns the price per kilogram, litre or piece of an offer
+def get_unit_price(offer):
+    unit = offer["unit"].strip().lower()
+    factor = UNIT_CONVERSION[unit][1]
+    return offer["price"] / (offer["quantity"] * factor)
+
+
+def compare_unit_prices(offers):
+    product_id = choose_product(offers)
+    if product_id is None:
+        return
+
+    # Only offers of the same (equivalent) product are compared
+    matching = []
+    base_units = []
+    for offer in offers:
+        if offer["product_id"] != product_id:
+            continue
+        unit = offer["unit"].strip().lower()
+        if unit not in UNIT_CONVERSION:
+            print(f"Offer from {offer['supermarket']} skipped: "
+                  f"unknown unit '{offer['unit']}'.")
+            continue
+        matching.append(offer)
+        if UNIT_CONVERSION[unit][0] not in base_units:
+            base_units.append(UNIT_CONVERSION[unit][0])
+
+    if len(matching) < 2:
+        print("There is only one offer for this product. "
+              "No comparison is possible.")
+        return
+
+    # Weight, volume and pieces cannot be compared with each other
+    if len(base_units) > 1:
+        print("These offers use incompatible units "
+              f"({', '.join(base_units)}). A price per kilogram, "
+              "litre or piece cannot be compared across these units.")
+        return
+
+    base_unit = base_units[0]
+
+    # Sort by price per unit, from cheapest to most expensive
+    matching.sort(key=get_unit_price)
+    lowest_unit_price = round(get_unit_price(matching[0]), 2)
+
+    print(f"\n{'Supermarket':<12}{'Quantity':<10}{'Price':<12}"
+          f"Price per {base_unit}")
+    for offer in matching:
+        unit_price = get_unit_price(offer)
+        line = (f"{offer['supermarket']:<12}"
+                f"{format_quantity(offer):<10}"
+                f"{format_chf(offer['price']):<12}"
+                f"{format_chf(unit_price)} / {base_unit}")
+        # Highlight every offer that has the lowest price per unit
+        if round(unit_price, 2) == lowest_unit_price:
+            line = line + "  <-- cheapest per unit"
+        print(line)
