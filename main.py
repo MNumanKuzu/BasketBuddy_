@@ -12,6 +12,7 @@ from shopping_list import (
 )
 from compare_lists import compare_totals, show_comparison
 from shopping import check_cart
+from compare import compare_menu
 
 
 def main():
@@ -35,6 +36,7 @@ def main():
         print("9 - Check budget")
         print("10 - Add offer manually")
         print("11 - Import offers from CSV")
+        print("12 - Compare prices and savings")
         print("0 - Exit")
         choice = input("Choose an option: ")
 
@@ -75,6 +77,10 @@ def main():
         elif choice == "11":
             import_offers(offers)
 
+        # Can: stories 4, 5 and 6
+        elif choice == "12":
+            compare_menu(offers)
+            
         elif choice == "0":
             running = False
             print("Goodbye!")
