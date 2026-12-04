@@ -1,8 +1,16 @@
 # Kris does this file
 
 import csv
+from datetime import datetime, date
+
 
 DATA_FILE = "offers.csv"
+
+SUPERMARKETS = [
+    "coop",
+    "migros",
+    "denner"
+]
 
 
 def load_offers(filename):
@@ -27,6 +35,35 @@ def load_offers(filename):
     except FileNotFoundError:  # file missing: show a message instead of crashing
         print(f"{filename} not found")
     return offers
+
+
+def is_valid_supermarket(text):
+    for market in SUPERMARKETS:
+        if text.strip().lower() == market:
+            return True
+    return False
+
+def is_positive_number(text):
+    try:
+        text = float(text)
+        if text <= 0:
+            return False
+        else:
+            return True
+
+    except ValueError:
+        return False
+
+def is_valid_date(text):
+    try:
+        text= datetime.strptime(text.strip(), "%Y-%m-%d").date()
+        if text > date.today():
+            return False
+        else:
+            return True
+    except ValueError:
+        return False
+    
 
 
 if __name__ == "__main__":
