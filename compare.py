@@ -221,3 +221,54 @@ def compare_unit_prices(offers):
         if round(unit_price, 2) == lowest_unit_price:
             line = line + "  <-- cheapest per unit"
         print(line)
+
+
+
+# Section 4 - Story 6: Calculate potential savings
+def calculate_savings(offers):
+    product_id = choose_product(offers)
+    if product_id is None:
+        return
+
+    quantity = choose_quantity(offers, product_id)
+    reference_market = choose_supermarket()
+    matching = find_offers(offers, product_id, quantity)
+
+    # Split the offers into the reference supermarket and the others
+    reference_offers = []
+    other_offers = []
+    for offer in matching:
+        if offer["supermarket"] == reference_market:
+            reference_offers.append(offer)
+        else:
+            other_offers.append(offer)
+
+    if len(reference_offers) == 0:
+        print(f"{reference_market} has no offer for this product and "
+              "package quantity. Savings cannot be calculated.")
+        return
+
+    if len(other_offers) == 0:
+        print("No other supermarket has an offer for this product and "
+              "package quantity. No comparison is possible.")
+        return
+
+    # Cheapest price at the reference supermarket and at the others
+    reference_offers.sort(key=get_price)
+    other_offers.sort(key=get_price)
+    reference_price = reference_offers[0]["price"]
+    cheapest_offer = other_offers[0]
+
+    print(f"\n{reference_market}: {format_chf(reference_price)}")
+    print(f"Cheapest other offer: {cheapest_offer['supermarket']} "
+          f"{format_chf(cheapest_offer['price'])}")
+
+    if round(cheapest_offer["price"], 2) >= round(reference_price, 2):
+        print(f"{reference_market} already has the cheapest price. "
+              "No savings are possible.")
+        return
+
+    savings = reference_price - cheapest_offer["price"]
+    percentage = savings / reference_price * 100
+    print(f"You could save {format_chf(savings)} ({percentage:.1f} %) "
+          f"by buying at {cheapest_offer['supermarket']}.")
