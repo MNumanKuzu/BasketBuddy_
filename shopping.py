@@ -9,7 +9,7 @@ def ask_budget():
         try:
             budget = float(text)
 
-            if budget > 0:
+            if 0 < budget < float("inf"):
                 is_running = False
                 return budget
             else:

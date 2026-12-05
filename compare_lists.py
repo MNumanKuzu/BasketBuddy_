@@ -3,17 +3,26 @@ from shopping_list import load_shopping_list
 from shopping import check_cart
 
 
-# Compare product names, ignoring upper/lower case and extra spaces
-def same_name(name1, name2):
-    return name1.strip().lower() == name2.strip().lower()
-
-
 # Find the offer the user originally added to the shopping list
-def find_offer(offers, product_id):
+# (same product, supermarket and package size, because one product_id
+# can be sold in several supermarkets and sizes)
+def find_offer(offers, item):
     for offer in offers:
-        if offer["product_id"] == product_id:
+        if (offer["product_id"] == item["product_id"]
+                and offer["supermarket"] == item["supermarket"]
+                and offer["quantity"] == item["quantity"]):
             return offer
     return None
+
+
+# Check whether an offer is similar to the chosen product:
+# same category and same package size (e.g. any 500 ml ketchup, not a 220 ml one)
+def is_similar(offer, original):
+    return (
+        offer["category"] == original["category"]
+        and offer["quantity"] == original["quantity"]
+        and offer["unit"].lower() == original["unit"].lower()
+    )
 
 
 # Calculate the shopping-list total for each supermarket
@@ -22,65 +31,66 @@ def compare_totals(shopping_list, offers):
 
     totals = {}
     missing = {}
+    chosen = {}
 
     for market in supermarkets:
         total = 0
         missing_products = []
+        chosen_products = []
 
         # Check every product in the shopping list
         for item in shopping_list:
-            product_found = False
-            original = find_offer(offers, item["product_id"])
+            original = find_offer(offers, item)
+            best_offer = None
 
-            # Find the same product in this supermarket
-            for offer in offers:
-                if offer["supermarket"] != market:
-                    continue
-
+            if original is not None:
                 # In its own supermarket, use exactly the product the user picked
-                if original is not None and original["supermarket"] == market:
-                    is_match = offer["product_id"] == original["product_id"]
+                if original["supermarket"] == market:
+                    best_offer = original
 
-                # In other supermarkets: same name, brand and package size
-                # (e.g. Vittel 1 l, not Vittel 500 ml or Evian 1 l)
+                # In other supermarkets, use the cheapest similar product
                 else:
-                    is_match = (
-                        same_name(offer["name"], item["name"])
-                        and offer["quantity"] == item["quantity"]
-                        and offer["unit"].lower() == item["unit"].lower()
-                    )
-                    if original is not None:
-                        is_match = is_match and same_name(offer["brand"], original["brand"])
+                    for offer in offers:
+                        if offer["supermarket"] == market and is_similar(offer, original):
+                            if best_offer is None or offer["price"] < best_offer["price"]:
+                                best_offer = offer
 
-                if is_match:
-
-                    # Add the cost of all requested packages
-                    total += offer["price"] * item["packages"]
-                    product_found = True
-                    break
-
-            if not product_found:
+            if best_offer is None:
                 missing_products.append(item["name"])
+            else:
+                # Add the cost of all requested packages
+                total += best_offer["price"] * item["packages"]
+                chosen_products.append((best_offer, item["packages"]))
 
         totals[market] = total
         missing[market] = missing_products
+        chosen[market] = chosen_products
 
-    return totals, missing
+    return totals, missing, chosen
 
 
 # Display the comparison
-def show_comparison(totals, missing):
+def show_comparison(totals, missing, chosen):
     print("\n--- Shopping List Comparison ---")
 
     for market in totals:
         if len(missing[market]) > 0:
             print(f"\n{market}: CHF {totals[market]:.2f} (INCOMPLETE)")
+        else:
+            print(f"\n{market}: CHF {totals[market]:.2f}")
+
+        # Show which product was used in this supermarket
+        for offer, packages in chosen[market]:
+            print(
+                f'  {packages} x {offer["name"]} ({offer["brand"]}, '
+                f'{offer["quantity"]:g} {offer["unit"]}) - CHF {offer["price"]:.2f}'
+            )
+
+        if len(missing[market]) > 0:
             print("Missing products:")
 
             for product in missing[market]:
                 print(f"- {product}")
-        else:
-            print(f"\n{market}: CHF {totals[market]:.2f}")
 
     # Only supermarkets with all requested products can be compared
     cheapest_market = None
@@ -108,8 +118,8 @@ if __name__ == "__main__":
     shopping_list = load_shopping_list()
 
     if shopping_list is not None and len(shopping_list) > 0:
-        totals, missing = compare_totals(shopping_list, offers)
-        show_comparison(totals, missing)
+        totals, missing, chosen = compare_totals(shopping_list, offers)
+        show_comparison(totals, missing, chosen)
 
         # Story 9: check the same totals against a budget
         check_cart(totals, missing)

@@ -1,4 +1,4 @@
-﻿supermarket,product_id,category,name,missing,brand,price,quantity,unit,source_url
+﻿supermarket,product_id,category,name,missing,brand,price,quantity,unit,source_url,new_name
 Coop,7030022,remove,Betty Bossi Meat Patties & Mashed Potato,,,,,,https://www.coop.ch/en/food/ready-meals/fresh-ready-meals/more-fresh-ready-made-meals/betty-bossi-meat-patties-mashed-potato/p/7030022?context=search
 Coop,5725986,remove,Betty Bossi Meatballs with Potatoes,,,,,,https://www.coop.ch/en/food/ready-meals/fresh-ready-meals/more-fresh-ready-made-meals/betty-bossi-meatballs-with-potatoes/p/5725986?context=search
 Coop,7221487,remove,Blue Elephant Thai Coconut Milk,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/coconut-milk/blue-elephant-thai-coconut-milk/p/7221487
@@ -24,7 +24,7 @@ Coop,7190560,remove,Naturaplan Organic Coconut Milk,,,,,,https://www.coop.ch/en/
 Coop,6800140,remove,Naturaplan Organic Fairtrade Coconut Milk Tetra Pak,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/coconut-milk/naturaplan-organic-fairtrade-coconut-milk-tetra-pak/p/6800140
 Coop,6326091,remove,Naturaplan Organic Flavoured Water 6x1l,,,,,,https://www.coop.ch/en/food/drinks/mineral-water/flavoured/naturaplan-organic-flavoured-water-6x1l/p/6326091?context=search
 Coop,7242902,remove,Nestlé Leite Condensado Tradicional,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/milk-specialities/nestle-leite-condensado-tradicional/p/7242902
-Coop,7222609,remove,Nutella Spread on bread,,,,,,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/nutella-spread-on-bread/p/7222609?context=search
+Coop,7222609,chocolate,Nutella Spread on bread,,,,,,https://www.coop.ch/en/food/pantry/spreads/other-sweet-spreads/nutella-spread-on-bread/p/7222609?context=search
 Coop,7471253,remove,Oatly Barista Iced Cappuccino,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/vegan-alternative-to-milk-drinks/oatly-barista-iced-cappuccino/p/7471253
 Coop,7462818,remove,Oatly Matcha Oat Drink,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/vegan-alternative-to-milk-drinks/oatly-matcha-oat-drink/p/7462818
 Coop,7348282,remove,Organic 365 Coconut Milk Tetra,,,,,,https://www.coop.ch/en/food/dairy-products-eggs/milk/coconut-milk/organic-365-coconut-milk-tetra/p/7348282
@@ -565,3 +565,8 @@ Migros,100028183,pasta,Spaetzle,,,,,,https://www.migros.ch/en/product/1301213000
 Migros,100199612,pasta,Spaghetti,,,,,,https://www.migros.ch/en/product/104095500000
 Migros,100196762,pasta,Tagliatelle,,,,,,https://www.migros.ch/en/product/104095600000
 Migros,100162238,pasta,Tagliatelle,,,,,,https://www.migros.ch/en/product/130186800000
+Migros,100000397,,Ketchup,,,,,,https://www.migros.ch/en/product/106692200000,Heinz Tomato Ketchup
+Migros,100015850,,Mineral water,,,,,,https://www.migros.ch/en/product/120804500000,evian Non Carbonated Mineral Water 6x1l
+Migros,100000848,,Mineral water,,,,,,https://www.migros.ch/en/product/120852100000,Contrex Non Carbonated Natural Mineral Water 6x1.5l
+Migros,100002390,,Mineral water,,,,,,https://www.migros.ch/en/product/120850900000,Vittel still mineral water 6x1.5l
+Denner,1028360,,Vittel Mineralwasser,,,,,,https://www.denner.ch/de/aktionen/vittel-mineralwasser~p1028360?variant=eab79820-6bdf-4516-b2d8-8f4de5670ed6,Vittel still mineral water 6x1.5l

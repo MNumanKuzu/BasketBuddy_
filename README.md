@@ -17,12 +17,12 @@ Package quantity refers to the amount inside a package, such as 380g, 1L, or 6 p
 
 Each team member is responsible for implementing three user stories.
 
-| Member | Responsibility |
-|---|---|
-| Kris | Data collection, standardisation, and integration |
-| Can | Price comparisons and savings |
-| Muhammed | Shopping list and budget |
-| Mischa | Product search and browsing |
+| Member   | Responsibility                                    |
+| -------- | ------------------------------------------------- |
+| Kris     | Data collection, standardisation, and integration |
+| Can      | Price comparisons and savings                     |
+| Muhammed | Shopping list and budget                          |
+| Mischa   | Product search and browsing                       |
 
 Kris takes the most technically demanding role because he has the most programming experience.
 
@@ -40,7 +40,7 @@ As a shopper, I want product information and prices from different supermarkets,
 - The supermarket must be Coop, Migros, or Denner.
 - Required fields must not be empty.
 - The price and the package quantity must be positive numbers.
-- The date checked must be a valid date in the format YYYY-MM-DD and must not be in the future.
+- The date checked must be a valid date in the format DD-MM-YYYY and must not be in the future.
 - Given the user enters an invalid value, when the entry is validated, then the application displays an error message naming the invalid field and requests the value again.
 - Given the CSV file does not exist or contains invalid rows, when the user imports it, then the application displays an error message, reports the invalid rows, imports the valid rows, and does not crash.
 - Automated collection is an optional extension and is not required for this user story to be accepted.
@@ -53,13 +53,13 @@ As a shopper, I want equivalent products to be recognised across supermarkets, s
 **Acceptance criteria**
 
 -- The package quantity is separated into a numeric value and a unit, such as `380` and `g`.
+
 - Unit spellings are converted to a fixed set of units (g, kg, ml, l, piece).
 - Product names and brands are standardised, so that differences in capitalisation and surrounding spaces do not create different products.
 - Offers for the same brand and variant from different supermarkets receive the same product identifier.
 - Offers of the same product with different package quantities remain identifiable as separate offers.
 - Given two offers have the same product, supermarket, and package quantity, when the second offer is added, then the application detects the duplicate and informs the user.
 - Given the application cannot determine with certainty whether two offers are the same product, when they are matched, then the match is flagged as uncertain and the user is asked to confirm or reject it.
-
 
 ### 3. Save, load, and integrate the dataset
 

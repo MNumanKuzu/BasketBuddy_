@@ -1,5 +1,6 @@
 import csv
 from data import load_offers, DATA_FILE
+from compare import get_price, ask_number
 
 SHOPPING_LIST_FILE = "shopping_list.csv"
 
@@ -21,20 +22,34 @@ def show_products(offers):
 
 # Add a product to the shopping list
 def add_product(shopping_list, offers):
-    show_products(offers)
+    # Step 1: search, e.g. "ketchup" finds every ketchup in all supermarkets
+    search = input("\nSearch for a product (e.g. ketchup): ").strip().lower()
 
-    product_id = input("\nEnter the product ID: ")
-
-    selected_product = None
+    products = []
 
     for offer in offers:
-        if offer["product_id"] == product_id:
-            selected_product = offer
-            break
+        if (search in offer["category"].lower()
+                or search in offer["name"].lower()
+                or search in offer["brand"].lower()):
+            products.append(offer)
 
-    if selected_product is None:
-        print("Product not found.")
+    if search == "" or len(products) == 0:
+        print("No products found.")
         return
+
+    # Step 2: show the results cheapest first, numbered 1 to x
+    products.sort(key=get_price)
+
+    print(f"\nResults for '{search}' (cheapest first):")
+    for number, offer in enumerate(products, start=1):
+        print(
+            f'{number} - {offer["name"]} ({offer["brand"]}, '
+            f'{offer["quantity"]:g} {offer["unit"]}) - CHF {offer["price"]:.2f} '
+            f'at {offer["supermarket"]}'
+        )
+
+    selected_product = products[ask_number("\nChoose a product: ", len(products)) - 1]
+    product_id = selected_product["product_id"]
 
     # Check that the number of packages is a positive whole number
     while True:
@@ -52,8 +67,12 @@ def add_product(shopping_list, offers):
     # Check whether the product is already in the list
     product_found = False
 
+    # (same product, supermarket and package size, because one product_id
+    # can be sold in several supermarkets and sizes)
     for item in shopping_list:
-        if item["product_id"] == product_id:
+        if (item["product_id"] == product_id
+                and item["supermarket"] == selected_product["supermarket"]
+                and item["quantity"] == selected_product["quantity"]):
             item["packages"] += packages
             product_found = True
             break
@@ -65,6 +84,8 @@ def add_product(shopping_list, offers):
             "name": selected_product["name"],
             "quantity": selected_product["quantity"],
             "unit": selected_product["unit"],
+            "price": selected_product["price"],
+            "supermarket": selected_product["supermarket"],
             "packages": packages
         }
 
@@ -81,11 +102,19 @@ def show_shopping_list(shopping_list):
 
     print("\nYour shopping list:")
 
-    for item in shopping_list:
+    total = 0
+
+    for number, item in enumerate(shopping_list, start=1):
+        item_total = item["price"] * item["packages"]
+        total += item_total
+
         print(
-            f'{item["name"]} - {item["quantity"]:g} {item["unit"]} '
-            f'- {item["packages"]} package(s)'
+            f'{number} - {item["name"]} - {item["quantity"]:g} {item["unit"]} '
+            f'- {item["packages"]} x CHF {item["price"]:.2f} = CHF {item_total:.2f} '
+            f'({item["supermarket"]})'
         )
+
+    print(f"\nTotal: CHF {total:.2f}")
 
 
 # Change the number of packages
@@ -95,25 +124,21 @@ def change_quantity(shopping_list):
     if len(shopping_list) == 0:
         return
 
-    product_id = input("\nEnter the product ID to change: ")
+    item = shopping_list[ask_number("\nChoose the product to change: ", len(shopping_list)) - 1]
 
-    for item in shopping_list:
-        if item["product_id"] == product_id:
-            while True:
-                try:
-                    packages = int(input("Enter the new number of packages: "))
+    while True:
+        try:
+            packages = int(input("Enter the new number of packages: "))
 
-                    if packages > 0:
-                        item["packages"] = packages
-                        print("Quantity updated.")
-                        return
+            if packages > 0:
+                item["packages"] = packages
+                print("Quantity updated.")
+                return
 
-                    print("Please enter a number higher than zero.")
+            print("Please enter a number higher than zero.")
 
-                except ValueError:
-                    print("Please enter a whole number.")
-
-    print("Product not found in shopping list.")
+        except ValueError:
+            print("Please enter a whole number.")
 
 
 # Remove a product from the shopping list
@@ -123,22 +148,16 @@ def remove_product(shopping_list):
     if len(shopping_list) == 0:
         return
 
-    product_id = input("\nEnter the product ID to remove: ")
-
-    for item in shopping_list:
-        if item["product_id"] == product_id:
-            shopping_list.remove(item)
-            print("Product removed.")
-            return
-
-    print("Product not found in shopping list.")
+    item = shopping_list[ask_number("\nChoose the product to remove: ", len(shopping_list)) - 1]
+    shopping_list.remove(item)
+    print("Product removed.")
 
 
 # Save the shopping list to a CSV file
 def save_shopping_list(shopping_list):
     try:
         with open(SHOPPING_LIST_FILE, "w", newline="", encoding="utf-8") as file:
-            fieldnames = ["product_id", "name", "quantity", "unit", "packages"]
+            fieldnames = ["product_id", "name", "quantity", "unit", "price", "supermarket", "packages"]
             writer = csv.DictWriter(file, fieldnames=fieldnames)
 
             writer.writeheader()
@@ -158,7 +177,7 @@ def load_shopping_list():
         with open(SHOPPING_LIST_FILE, "r", newline="", encoding="utf-8") as file:
             reader = csv.DictReader(file)
 
-            required_columns = ["product_id", "name", "quantity", "unit", "packages"]
+            required_columns = ["product_id", "name", "quantity", "unit", "price", "supermarket", "packages"]
 
             if reader.fieldnames is None:
                 raise ValueError("The file is empty.")
@@ -172,12 +191,14 @@ def load_shopping_list():
                 name = row["name"]
                 quantity = float(row["quantity"])
                 unit = row["unit"]
+                price = float(row["price"])
+                supermarket = row["supermarket"]
                 packages = int(row["packages"])
 
-                if not product_id or not name or not unit:
+                if not product_id or not name or not unit or not supermarket:
                     raise ValueError("The file contains incomplete data.")
 
-                if quantity <= 0 or packages <= 0:
+                if quantity <= 0 or price < 0 or packages <= 0:
                     raise ValueError("The file contains invalid quantities.")
 
                 item = {
@@ -185,6 +206,8 @@ def load_shopping_list():
                     "name": name,
                     "quantity": quantity,
                     "unit": unit,
+                    "price": price,
+                    "supermarket": supermarket,
                     "packages": packages
                 }
 

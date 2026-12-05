@@ -1,6 +1,6 @@
 # This is where the program starts. It loads the data and shows the main menu (story 3).
 
-from data import load_offers, add_offer, import_offers, DATA_FILE
+from data import load_offers, save_offers, add_offer, import_offers, DATA_FILE
 from browse import browse_menu
 from shopping_list import (
     add_product,
@@ -37,6 +37,7 @@ def main():
         print("10 - Add offer manually")
         print("11 - Import offers from CSV")
         print("12 - Compare prices and savings")
+        print("13 - Save offers")
         print("0 - Exit")
         choice = input("Choose an option: ")
 
@@ -65,9 +66,9 @@ def main():
             if len(shopping_list) == 0:
                 print("Your shopping list is empty.")
             else:
-                totals, missing = compare_totals(shopping_list, offers)
+                totals, missing, chosen = compare_totals(shopping_list, offers)
                 if choice == "8":
-                    show_comparison(totals, missing)
+                    show_comparison(totals, missing, chosen)
                 else:
                     check_cart(totals, missing)
 
@@ -76,6 +77,10 @@ def main():
             add_offer(offers)
         elif choice == "11":
             import_offers(offers)
+
+        # Kris: story 3
+        elif choice == "13":
+            save_offers(offers, DATA_FILE)
 
         # Can: stories 4, 5 and 6
         elif choice == "12":

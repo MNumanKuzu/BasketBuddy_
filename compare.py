@@ -47,40 +47,35 @@ def ask_number(prompt, maximum):
         print(f"Error: Please enter a number from 1 to {maximum}.")
 
 
-# Shows each product once and lets the user choose one.
-# Returns the product_id, or None if there are no products.
-def choose_product(offers):
-    product_ids = []
-    for offer in offers:
-        if offer["product_id"] not in product_ids:
-            product_ids.append(offer["product_id"])
-
-    if len(product_ids) == 0:
-        print("There are no products in the dataset.")
+# Equivalent products are found by category and name, not by product_id,
+# so "ketchup" in the category ketchup finds the ketchups of every supermarket.
+# Returns the matching offers, or None if there are no products.
+def choose_products(offers):
+    category = choose_category(offers)
+    if category is None:
         return None
 
-    print("\nProducts:")
-    number = 0
-    for product_id in product_ids:
-        number = number + 1
+    while True:
+        name = input("Product name (e.g. ketchup, Enter for the whole "
+                     "category): ").strip().lower()
+        matching = []
         for offer in offers:
-            if offer["product_id"] == product_id:
-                print(f"{number} - {offer['name']} - {offer['brand']}")
-                break
+            if offer["category"] == category and name in offer["name"].lower():
+                matching.append(offer)
+        if len(matching) > 0:
+            return matching
+        print(f"Error: No product in {category} contains '{name}'.")
 
-    choice = ask_number("Choose a product: ", len(product_ids))
-    return product_ids[choice - 1]
 
-
-# Shows the package quantities of a product and lets the user choose one.
-# Returns the package quantity as (number, unit).
-def choose_quantity(offers, product_id):
+# Shows the package quantities of the chosen products and lets the user
+# choose one. Returns the package quantity as (number, unit).
+def choose_quantity(matching):
     quantities = []
-    for offer in offers:
-        if offer["product_id"] == product_id:
-            quantity = get_package_quantity(offer)
-            if quantity not in quantities:
-                quantities.append(quantity)
+    for offer in matching:
+        quantity = get_package_quantity(offer)
+        if quantity not in quantities:
+            quantities.append(quantity)
+    quantities.sort()
 
     # Only one package quantity: no need to ask
     if len(quantities) == 1:
@@ -91,7 +86,9 @@ def choose_quantity(offers, product_id):
     number = 0
     for quantity in quantities:
         number = number + 1
-        print(f"{number} - {quantity[0]:g} {quantity[1]}")
+        markets = count_supermarkets(find_offers(matching, quantity))
+        print(f"{number} - {quantity[0]:g} {quantity[1]} "
+              f"({markets} supermarket(s))")
 
     choice = ask_number("Choose a package quantity: ", len(quantities))
     return quantities[choice - 1]
@@ -110,12 +107,11 @@ def choose_supermarket():
     return SUPERMARKETS[choice - 1]
 
 
-# Returns all offers of a product with the given package quantity
-def find_offers(offers, product_id, quantity):
+# Returns the offers with the given package quantity
+def find_offers(offers, quantity):
     matching = []
     for offer in offers:
-        if (offer["product_id"] == product_id
-                and get_package_quantity(offer) == quantity):
+        if get_package_quantity(offer) == quantity:
             matching.append(offer)
     return matching
 
@@ -132,12 +128,12 @@ def count_supermarkets(offer_list):
 
 # Section 2 - Story 4: Compare package prices
 def compare_package_prices(offers):
-    product_id = choose_product(offers)
-    if product_id is None:
+    products = choose_products(offers)
+    if products is None:
         return
 
-    quantity = choose_quantity(offers, product_id)
-    matching = find_offers(offers, product_id, quantity)
+    quantity = choose_quantity(products)
+    matching = find_offers(products, quantity)
 
     # A comparison needs offers from at least two supermarkets
     if count_supermarkets(matching) < 2:
@@ -172,16 +168,14 @@ def get_unit_price(offer):
 
 
 def compare_unit_prices(offers):
-    product_id = choose_product(offers)
-    if product_id is None:
+    products = choose_products(offers)
+    if products is None:
         return
 
     # Only offers of the same (equivalent) product are compared
     matching = []
     base_units = []
-    for offer in offers:
-        if offer["product_id"] != product_id:
-            continue
+    for offer in products:
         unit = offer["unit"].strip().lower()
         if unit not in UNIT_CONVERSION:
             print(f"Offer from {offer['supermarket']} skipped: "
@@ -226,13 +220,13 @@ def compare_unit_prices(offers):
 
 # Section 4 - Story 6: Calculate potential savings
 def calculate_savings(offers):
-    product_id = choose_product(offers)
-    if product_id is None:
+    products = choose_products(offers)
+    if products is None:
         return
 
-    quantity = choose_quantity(offers, product_id)
+    quantity = choose_quantity(products)
     reference_market = choose_supermarket()
-    matching = find_offers(offers, product_id, quantity)
+    matching = find_offers(products, quantity)
 
     # Split the offers into the reference supermarket and the others
     reference_offers = []
@@ -275,7 +269,75 @@ def calculate_savings(offers):
 
 
 
-# Section 5: Menu for Can's part
+# Section 5: Show matching products between markets
+# Products match when they have the same category and package quantity
+# (the same rule the shopping list comparison uses).
+
+# Lets the user choose a category. Returns the category, or None if
+# there are no products.
+def choose_category(offers):
+    categories = []
+    for offer in offers:
+        if offer["category"] not in categories:
+            categories.append(offer["category"])
+
+    if len(categories) == 0:
+        print("There are no products in the dataset.")
+        return None
+
+    categories.sort(key=str.lower)
+    print("\nCategories:")
+    number = 0
+    for category in categories:
+        number = number + 1
+        print(f"{number} - {category}")
+
+    choice = ask_number("Choose a category: ", len(categories))
+    return categories[choice - 1]
+
+
+def show_matching_products(offers):
+    category = choose_category(offers)
+    if category is None:
+        return
+
+    # Group the offers of this category by package quantity
+    groups = {}
+    for offer in offers:
+        if offer["category"] == category:
+            quantity = get_package_quantity(offer)
+            if quantity not in groups:
+                groups[quantity] = []
+            groups[quantity].append(offer)
+
+    found = False
+    for quantity in sorted(groups):
+        matching = groups[quantity]
+
+        # Only show package quantities sold in at least two supermarkets
+        if count_supermarkets(matching) < 2:
+            continue
+        found = True
+
+        matching.sort(key=get_price)
+        lowest_price = round(matching[0]["price"], 2)
+
+        print(f"\n--- {category}, {quantity[0]:g} {quantity[1]} ---")
+        for offer in matching:
+            line = (f"{offer['supermarket']:<12}"
+                    f"{format_chf(offer['price']):<12}"
+                    f"{offer['name']} ({offer['brand']})")
+            if round(offer["price"], 2) == lowest_price:
+                line = line + "  <-- cheapest"
+            print(line)
+
+    if not found:
+        print(f"No matching {category} products were found in more than "
+              "one supermarket.")
+
+
+
+# Section 6: Menu for Can's part
 def compare_menu(offers):
     running = True
     while running:
@@ -283,6 +345,7 @@ def compare_menu(offers):
         print("1 - Compare package prices")
         print("2 - Compare prices per unit")
         print("3 - Calculate potential savings")
+        print("4 - Show matching products between markets")
         print("0 - Back")
         choice = input("Choose an option: ")
 
@@ -292,6 +355,8 @@ def compare_menu(offers):
             compare_unit_prices(offers)
         elif choice == "3":
             calculate_savings(offers)
+        elif choice == "4":
+            show_matching_products(offers)
         elif choice == "0":
             running = False
         else:
